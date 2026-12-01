@@ -11,11 +11,16 @@
         <dt>Маршрутов</dt>
         <dd>{{ routeCount() }}</dd>
       </div>
+
       <div>
         <dt>В избранном</dt>
         <dd>{{ favoriteCount() }}</dd>
       </div>
-      <div class="api-indicator" [class.api-indicator--ready]="apiStatus() === 'success'">
+
+      <div
+        class="api-indicator"
+        [class.api-indicator--ready]="apiStatus() === 'success'"
+      >
         <dt>REST API</dt>
         <dd>
           @switch (apiStatus()) {
@@ -37,23 +42,18 @@
       <span class="date-label">Дата начала</span>
 
       <button
-        class="date-picker-button"
         type="button"
+        class="date-picker-button"
         (click)="openStartDatePicker()"
       >
         <span aria-hidden="true">📅</span>
-
-        @if (tripStartDate()) {
-          {{ tripStartDate() }}
-        } @else {
-          Выбрать дату начала
-        }
+        {{ tripStartDate() || 'Выбрать дату начала' }}
       </button>
 
       <input
         #startDatePicker
-        class="hidden-date-input"
         type="date"
+        class="hidden-date-input"
         [value]="tripStartDate()"
         (change)="setTripStartDate($event)"
         tabindex="-1"
@@ -65,23 +65,18 @@
       <span class="date-label">Дата окончания</span>
 
       <button
-        class="date-picker-button"
         type="button"
+        class="date-picker-button"
         (click)="openEndDatePicker()"
       >
         <span aria-hidden="true">📅</span>
-
-        @if (tripEndDate()) {
-          {{ tripEndDate() }}
-        } @else {
-          Выбрать дату окончания
-        }
+        {{ tripEndDate() || 'Выбрать дату окончания' }}
       </button>
 
       <input
         #endDatePicker
-        class="hidden-date-input"
         type="date"
+        class="hidden-date-input"
         [min]="tripStartDate()"
         [value]="tripEndDate()"
         (change)="setTripEndDate($event)"
@@ -92,19 +87,14 @@
   </div>
 
   @if (dateError()) {
-    <p class="date-error" role="alert">
-      {{ dateError() }}
-    </p>
+    <p class="date-error" role="alert">{{ dateError() }}</p>
   }
 </section>
 
 <section class="create-trip">
   <h2>Создание поездки</h2>
 
-  <label for="trip-name">
-    Название поездки
-  </label>
-
+  <label for="trip-name">Название поездки</label>
   <input
     id="trip-name"
     type="text"
@@ -115,8 +105,8 @@
 
   <button
     type="button"
-    (click)="createTrip()"
     [disabled]="!canCreateTrip()"
+    (click)="createTrip()"
   >
     Создать поездку
   </button>
@@ -128,19 +118,34 @@
   @for (trip of trips(); track trip.id) {
     <article class="trip-card">
       <h3>{{ trip.name }}</h3>
+      <p>{{ trip.startDate }} — {{ trip.endDate }}</p>
 
-      <p>
-        {{ trip.startDate }} — {{ trip.endDate }}
-      </p>
+      <fieldset>
+        <legend>Выберите маршруты для этой поездки</legend>
 
-      <p>
-        Маршрутов: {{ trip.routeIds.length }}
-      </p>
+        @for (route of [
+          { id: 1, name: 'Прогулка по Абакану' },
+          { id: 2, name: 'Прогулка по Москве' },
+          { id: 3, name: 'Прогулка по Казани' },
+          { id: 4, name: 'Прогулка по Екатеринбургу' },
+          { id: 5, name: 'Прогулка по Уфе' }
+        ]; track route.id) {
+          <div>
+            <label>
+              <input
+                type="checkbox"
+                [checked]="trip.routeIds.includes(route.id)"
+                (change)="toggleRoute(trip.id, route.id, $event)"
+              >
+              {{ route.name }}
+            </label>
+          </div>
+        }
+      </fieldset>
 
-      <button
-        type="button"
-        (click)="deleteTrip(trip)"
-      >
+      <p aria-live="polite">Выбрано маршрутов: {{ trip.i }}</p>
+
+      <button type="button" (click)="deleteTrip(trip)">
         Удалить поездку
       </button>
     </article>
@@ -149,14 +154,4 @@
   }
 </section>
 
-<tourist-routes-app
-  (catalog-change)="updateStats($event)"
-></tourist-routes-app>
-
-<tourist-routes-app
-  (catalog-change)="updateStats($event)">
-</tourist-routes-app>
-
-
-
-<tourist-routes-app (catalog-change)="updateStats($event)"></tourist-routes-app>
+<tourist-routes-app  (catalog-change)="updateStats($event)"></tourist-routes-app>

@@ -13,6 +13,7 @@ interface Trip {
   startDate: string;
   endDate: string;
   routeIds: number[];
+  i: number;
 }
 
 interface CatalogStats {
@@ -129,7 +130,8 @@ export class App {
       name: this.tripName().trim(),
       startDate: this.tripStartDate(),
       endDate: this.tripEndDate(),
-      routeIds: []
+      routeIds: [],
+      i: 0
     };
 
     this.trips.update(currentTrips => [
@@ -173,4 +175,31 @@ export class App {
     this.favoriteCount.set(detail.favoriteCount);
     this.apiStatus.set(detail.apiStatus);
   }
-}
+
+protected toggleRoute(tripId: string, routeId: number, event: Event): void {
+  const checkbox = event.target as HTMLInputElement;
+
+  this.trips.update(trips => trips.map(trip => {
+    if (trip.id !== tripId) {
+      return trip;
+    }
+
+    // Считаем только когда состояние галочки действительно изменилось.
+    if (trip.routeIds.includes(routeId) === checkbox.checked) {
+      return trip;
+    }
+
+    let i = trip.i;
+    let routeIds = trip.routeIds;
+
+    if (checkbox.checked) {
+      i++;
+      routeIds = [...routeIds, routeId];
+    } else {
+      i--;
+      routeIds = routeIds.filter(id => id !== routeId);
+    }
+
+    return { ...trip, i, routeIds };
+  }));
+}}
