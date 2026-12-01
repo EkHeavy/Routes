@@ -1,27 +1,76 @@
-function RoutePage() {
+import { useState } from "react";
+
+import RouteFilters from "../components/RouterFilters.jsx";
+import RouterCard from "../components/RouterCard.jsx";
+
+
+function RoutesPage({
+    routes,
+    deleteRoute,
+    apiStatus,
+    favorites,
+    toggleFavorite
+}) {
+    const [searchTerm, setSearchTerm] = useState("");
+    const [difficulty, setDifficulty] = useState("");
+
+    const filteredRoutes = routes.filter((route) => {
+        const matchesSearch = route.city
+            .toLowerCase()
+            .includes(searchTerm.trim().toLowerCase());
+
+        const matchesDifficulty =
+            difficulty === "" || route.complexity === difficulty;
+
+        return matchesSearch && matchesDifficulty;
+    });
+
     return (
-        <main>
-            <section>
-                <h1>Прогулка по старому городу</h1>
+        <main className="page">
+            <header className="page-header">
+                <span className="eyebrow">Выберите направление</span>
+                <h1>Туристические маршруты</h1>
+                <p>Найдите подходящий город и уровень сложности.</p>
+            </header>
 
-                <p><strong>Город:</strong> Амстердам</p>
+            <div className={`api-status api-status-${apiStatus}`} role="status">
+                {apiStatus === "loading" && "Загружаем дополнительные маршруты…"}
+                {apiStatus === "error" && "API недоступен — показаны сохраненные маршруты."}
+                {apiStatus === "success" && "Дополнительные маршруты успешно загружены."}
+            </div>
 
-                <p><strong>Длительность:</strong> 3 часа</p>
+            <RouteFilters
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                difficulty={difficulty}
+                setDifficulty={setDifficulty}
+            />
 
-                <p><strong>Сложность:</strong> Легкая</p>
+            <section aria-labelledby="routes-title">
+                <div className="section-heading">
+                    <h2 id="routes-title">Маршруты</h2>
+                    <span>{filteredRoutes.length} найдено</span>
+                </div>
 
-                <h2>Описание</h2>
-
-                <p> Пеший туристический маршрут по исторической части
-                    города. Маршрут проходит через основные
-                    достопримечательности и интересные места.</p>
-
-                <button type="button">Добавить в избранное</button>
-
-                <br />
-
-                <a href="/routes"> Вернуться к маршрутам</a>
+                {filteredRoutes.length > 0 ? (
+                    <div className="route-grid">
+                        {filteredRoutes.map((route) => (
+                            <RouterCard
+                                key={route.id}
+                                {...route}
+                                isFavorite={favorites.includes(route.id)}
+                                toggleFavorite={toggleFavorite}
+                                deleteRoute={deleteRoute}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <p className="empty-state">Маршруты не найдены. Измените параметры поиска.</p>
+                )}
             </section>
-        </main>)}
+        </main>
+    );
+}
 
-export default RoutePage
+
+export default RoutesPage;
