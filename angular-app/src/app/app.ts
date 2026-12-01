@@ -7,71 +7,50 @@ import {
   signal
 } from '@angular/core';
 
+interface Trip {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  routeIds: number[];
+}
+
 interface CatalogStats {
   routeCount: number;
   favoriteCount: number;
   apiStatus: 'loading' | 'success' | 'error';
 }
 
-
 @Component({
   selector: 'app-root',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styleUrl: './app.css',
-  templateUrl: './app.html',
+  templateUrl: './app.html'
 })
 export class App {
+  // Статистика React-каталога
   protected readonly routeCount = signal(0);
   protected readonly favoriteCount = signal(0);
 
   protected readonly apiStatus =
     signal<CatalogStats['apiStatus']>('loading');
 
-
-  // Выбранные даты поездки
+  // Данные создаваемой поездки
+  protected readonly tripName = signal('');
   protected readonly tripStartDate = signal('');
   protected readonly tripEndDate = signal('');
 
+  // Созданные поездки
+  protected readonly trips = signal<Trip[]>([]);
 
-  // Ссылки на скрытые поля даты из app.html
+  // Ссылки на поля выбора даты
   @ViewChild('startDatePicker')
   protected startDatePicker!: ElementRef<HTMLInputElement>;
 
   @ViewChild('endDatePicker')
   protected endDatePicker!: ElementRef<HTMLInputElement>;
 
-
-  // Открытие календарей
-  protected openStartDatePicker(): void {
-    this.startDatePicker.nativeElement.showPicker();
-  }
-
-  protected openEndDatePicker(): void {
-    this.endDatePicker.nativeElement.showPicker();
-  }
-
-
-  // Сохранение выбранных дат
-  protected setTripStartDate(event: Event): void {
-    const input = event.target as HTMLInputElement;
-
-    this.tripStartDate.set(input.value);
-
-    if (
-      this.tripEndDate() &&
-      this.tripEndDate() < input.value
-    ) {
-      this.tripEndDate.set('');
-    }
-  }
-
-  protected setTripEndDate(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.tripEndDate.set(input.value);
-  }
-
-
-  // Проверка правильности дат
+  // Проверка дат
   protected readonly dateError = computed(() => {
     const startDate = this.tripStartDate();
     const endDate = this.tripEndDate();
@@ -87,7 +66,6 @@ export class App {
     return '';
   });
 
-
   // Обе даты заполнены и корректны
   protected readonly datesAreValid = computed(() => {
     return Boolean(
@@ -97,6 +75,90 @@ export class App {
     );
   });
 
+  // Проверка возможности создания поездки
+  protected readonly canCreateTrip = computed(() => {
+    return Boolean(
+      this.tripName().trim() &&
+      this.datesAreValid()
+    );
+  });
+
+  // Открытие календарей
+  protected openStartDatePicker(): void {
+    this.startDatePicker.nativeElement.showPicker();
+  }
+
+  protected openEndDatePicker(): void {
+    this.endDatePicker.nativeElement.showPicker();
+  }
+
+  // Изменение названия поездки
+  protected setTripName(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.tripName.set(input.value);
+  }
+
+  // Изменение даты начала
+  protected setTripStartDate(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    this.tripStartDate.set(input.value);
+
+    if (
+      this.tripEndDate() &&
+      this.tripEndDate() < input.value
+    ) {
+      this.tripEndDate.set('');
+    }
+  }
+
+  // Изменение даты окончания
+  protected setTripEndDate(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.tripEndDate.set(input.value);
+  }
+
+  // Создание поездки
+  protected createTrip(): void {
+    if (!this.canCreateTrip()) {
+      return;
+    }
+
+    const newTrip: Trip = {
+      id: crypto.randomUUID(),
+      name: this.tripName().trim(),
+      startDate: this.tripStartDate(),
+      endDate: this.tripEndDate(),
+      routeIds: []
+    };
+
+    this.trips.update(currentTrips => [
+      ...currentTrips,
+      newTrip
+    ]);
+
+    // Очистка формы
+    this.tripName.set('');
+    this.tripStartDate.set('');
+    this.tripEndDate.set('');
+  }
+
+  // Удаление поездки
+  protected deleteTrip(trip: Trip): void {
+    const confirmed = window.confirm(
+      `Удалить поездку «${trip.name}»?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.trips.update(currentTrips =>
+      currentTrips.filter(
+        currentTrip => currentTrip.id !== trip.id
+      )
+    );
+  }
 
   // Получение статистики из React
   protected updateStats(event: Event): void {

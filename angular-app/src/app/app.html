@@ -98,6 +98,61 @@
   }
 </section>
 
+<section class="create-trip">
+  <h2>Создание поездки</h2>
+
+  <label for="trip-name">
+    Название поездки
+  </label>
+
+  <input
+    id="trip-name"
+    type="text"
+    placeholder="Например: Поездка в Казань"
+    [value]="tripName()"
+    (input)="setTripName($event)"
+  >
+
+  <button
+    type="button"
+    (click)="createTrip()"
+    [disabled]="!canCreateTrip()"
+  >
+    Создать поездку
+  </button>
+</section>
+
+<section class="trip-list">
+  <h2>Мои поездки</h2>
+
+  @for (trip of trips(); track trip.id) {
+    <article class="trip-card">
+      <h3>{{ trip.name }}</h3>
+
+      <p>
+        {{ trip.startDate }} — {{ trip.endDate }}
+      </p>
+
+      <p>
+        Маршрутов: {{ trip.routeIds.length }}
+      </p>
+
+      <button
+        type="button"
+        (click)="deleteTrip(trip)"
+      >
+        Удалить поездку
+      </button>
+    </article>
+  } @empty {
+    <p>Поездки пока не созданы.</p>
+  }
+</section>
+
+<tourist-routes-app
+  (catalog-change)="updateStats($event)"
+></tourist-routes-app>
+
 <tourist-routes-app
   (catalog-change)="updateStats($event)">
 </tourist-routes-app>
